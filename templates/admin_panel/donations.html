@@ -1,0 +1,69 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Cloth Quality Check{% endblock %}
+{% block page_title %}🧵 Cloth Quality Check{% endblock %}
+
+{% block content %}
+<div style="display:flex; flex-direction:column; gap:1.25rem;" class="fade-up">
+  {% for donation in donations %}
+  <div class="card" style="border-left: 4px solid {% if donation.status == 'pending' %}var(--rose){% elif donation.status == 'approved' %}#27ae60{% else %}#e74c3c{% endif %};">
+    <div style="display:flex; gap:1.5rem; align-items:flex-start;">
+      {% if donation.image %}
+      <img src="{{ donation.image.url }}" style="width:100px; height:100px; object-fit:cover; border-radius:8px; border:1px solid var(--border); flex-shrink:0;">
+      {% else %}
+      <div style="width:100px; height:100px; background:var(--beige); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:2.5rem; flex-shrink:0;">👗</div>
+      {% endif %}
+
+      <div style="flex:1;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.5rem;">
+          <div>
+            <span style="font-weight:600; color:var(--brown);">{{ donation.user.username }}</span>
+            <span style="color:var(--text-muted); font-size:0.82rem; margin-left:0.5rem;">{{ donation.created_at|date:"d M Y" }}</span>
+          </div>
+          <span class="badge badge-{{ donation.status }}">{{ donation.get_status_display }}</span>
+        </div>
+        <p style="color:var(--text-light); font-size:0.875rem; margin-bottom:0.5rem;">{{ donation.description }}</p>
+        <div style="display:flex; gap:1rem; font-size:0.82rem; color:var(--text-muted);">
+          <span>Condition: <strong style="color:var(--brown);">{{ donation.get_condition_display }}</strong></span>
+          {% if donation.credits_assigned %}
+          <span>Credits Assigned: <strong style="color:var(--rose-dark);">{{ donation.credits_assigned }}</strong></span>
+          {% endif %}
+        </div>
+        {% if donation.admin_note %}
+        <div style="margin-top:0.5rem; font-size:0.82rem; color:var(--text-muted); font-style:italic;">Note: {{ donation.admin_note }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if donation.status == 'pending' %}
+    <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+      <form method="post" action="/admin-panel/donations/{{ donation.id }}/review/">
+        {% csrf_token %}
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end;">
+          <div>
+            <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:0.3rem;">Credits to assign</label>
+            <input type="number" name="credits" class="form-control" value="
+              {% if donation.condition == 'excellent' %}50
+              {% elif donation.condition == 'good' %}35
+              {% elif donation.condition == 'fair' %}20
+              {% else %}10{% endif %}"
+              style="width:120px;" min="0" max="200">
+          </div>
+          <div style="flex:1; min-width:200px;">
+            <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:0.3rem;">Admin note</label>
+            <input type="text" name="note" class="form-control" placeholder="Optional note for user...">
+          </div>
+          <button type="submit" name="action" value="approve" class="btn btn-success btn-sm">✓ Approve</button>
+          <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm" onclick="return confirm('Reject this donation?')">✗ Reject</button>
+        </div>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="empty-state">
+    <div class="icon">🧵</div>
+    <p>No cloth donations submitted yet.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

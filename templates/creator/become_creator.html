@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Become a Creator{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>🎨 Become a Creator</h1>
+  <p>Join our artisan community and earn from your craft.</p>
+</div>
+
+<div class="container-sm fade-up">
+  <!-- Benefits -->
+  <div class="grid-3" style="margin-bottom:2rem;">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:2rem; margin-bottom:0.5rem;">💰</div>
+      <div style="font-family:var(--font-display); color:var(--brown); font-weight:600;">Earn Money</div>
+      <div style="font-size:0.82rem; color:var(--text-muted);">Get paid per completed product</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:2rem; margin-bottom:0.5rem;">🌟</div>
+      <div style="font-family:var(--font-display); color:var(--brown); font-weight:600;">Build Portfolio</div>
+      <div style="font-size:0.82rem; color:var(--text-muted);">Showcase your artisan work</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:2rem; margin-bottom:0.5rem;">♻️</div>
+      <div style="font-family:var(--font-display); color:var(--brown); font-weight:600;">Positive Impact</div>
+      <div style="font-size:0.82rem; color:var(--text-muted);">Reduce fashion waste</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-family:var(--font-display); color:var(--brown); margin-bottom:1.25rem;">Apply as Creator</h3>
+    <form method="post" action="/creator/become/">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Tell us about yourself</label>
+        <textarea name="bio" class="form-control" rows="4" placeholder="Describe your experience, skills, and passion for upcycled fashion..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Specialization</label>
+        <input type="text" name="specialization" class="form-control" placeholder="E.g., Hand embroidery, Patchwork, Block printing, Weaving..." required>
+      </div>
+      <div class="form-group">
+        <label>Portfolio Link (optional)</label>
+        <input type="url" name="portfolio_link" class="form-control" placeholder="https://instagram.com/your_profile">
+      </div>
+      <div style="padding:1rem; background:var(--beige); border-radius:var(--radius-sm); margin-bottom:1.25rem; font-size:0.85rem; color:var(--text-light);">
+        ⚠️ After submitting, admin will review your profile and assign your first task. You'll get paid via credits or bank transfer after work completion.
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.85rem; border-radius:10px;">
+        Submit Application →
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

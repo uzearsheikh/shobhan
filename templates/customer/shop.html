@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Shop{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>🛍️ Shobhan Shop</h1>
+  <p>Artisan-crafted upcycled fashion — each piece unique, each story beautiful.</p>
+</div>
+
+<div class="container">
+  <!-- Category Filter -->
+  <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 2rem;" class="fade-up">
+    <a href="/products/" class="btn {% if not request.GET.category %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">All</a>
+    {% for cat in categories %}
+    <a href="?category={{ cat.id }}" class="btn {% if request.GET.category == cat.id|stringformat:'s' %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">{{ cat.name }}</a>
+    {% endfor %}
+  </div>
+
+  {% if products %}
+  <div class="grid-3 fade-up delay-1">
+    {% for product in products %}
+    <div class="product-card">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+      {% else %}
+        <div style="height:240px; background: linear-gradient(135deg, var(--rose-pale), var(--beige)); display:flex; align-items:center; justify-content:center; font-size:4rem;">👗</div>
+      {% endif %}
+      <div class="product-card-body">
+        <div class="product-card-title">{{ product.name }}</div>
+        <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">{{ product.description|truncatechars:80 }}</p>
+        {% if product.creator %}
+        <div style="margin-top:0.5rem; font-size:0.78rem; color:var(--text-muted);">by <strong>{{ product.creator.username }}</strong></div>
+        {% endif %}
+        <div class="product-card-prices">
+          <span class="price-inr">₹{{ product.price_inr }}</span>
+          <span class="price-credits">{{ product.price_credits }} credits</span>
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+          <a href="/products/{{ product.pk }}/" class="btn btn-outline btn-sm" style="flex:1; justify-content:center;">Details</a>
+          <a href="/products/buy/{{ product.pk }}/" class="btn btn-primary btn-sm" style="flex:1; justify-content:center;">Buy</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">👗</div>
+    <p>No products available right now. Check back soon!</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

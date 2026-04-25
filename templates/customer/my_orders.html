@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>📦 My Orders</h1>
+  <p>Track all your purchases and leave reviews.</p>
+</div>
+
+<div class="container fade-up">
+  {% if orders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Product</th>
+          <th>Amount</th>
+          <th>Pay Method</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Review</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><strong>#{{ order.id }}</strong></td>
+          <td>{{ order.product.name|default:"—" }}</td>
+          <td>{% if order.pay_method == 'credits' %}{{ order.amount|floatformat:0 }} creds{% else %}₹{{ order.amount }}{% endif %}</td>
+          <td>{{ order.get_pay_method_display }}</td>
+          <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td>{{ order.created_at|date:"d M Y" }}</td>
+          <td>
+            {% if order.status == 'completed' %}
+              {% if order.review %}
+                <span style="color:var(--rose-dark); font-size:0.8rem;">⭐ Reviewed</span>
+              {% else %}
+                <form method="post" action="/customer/review/{{ order.id }}/" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="rating" value="5">
+                  <input type="hidden" name="comment" value="Great product!">
+                  <button type="submit" class="btn btn-outline btn-sm">Review</button>
+                </form>
+              {% endif %}
+            {% else %}
+              <span style="color:var(--text-muted); font-size:0.8rem;">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">📦</div>
+    <p>No orders yet. <a href="/products/" style="color:var(--rose);">Browse the shop!</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

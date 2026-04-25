@@ -1,0 +1,57 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Orders{% endblock %}
+{% block page_title %}📦 Orders Management{% endblock %}
+
+{% block content %}
+<div class="table-wrap fade-up">
+  <table>
+    <thead>
+      <tr>
+        <th>Order #</th>
+        <th>Customer</th>
+        <th>Product</th>
+        <th>Amount</th>
+        <th>Pay Method</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th>Update Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td><strong>#{{ order.id }}</strong></td>
+        <td>
+          <div>{{ order.user.username }}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">{{ order.user.email }}</div>
+        </td>
+        <td>{{ order.product.name|default:"—" }}</td>
+        <td>
+          {% if order.pay_method == 'credits' %}
+          <span style="color:var(--brown);">{{ order.amount|floatformat:0 }} creds</span>
+          {% else %}
+          ₹{{ order.amount }}
+          {% endif %}
+        </td>
+        <td><span class="badge badge-rose">{{ order.get_pay_method_display }}</span></td>
+        <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+        <td>{{ order.created_at|date:"d M Y" }}</td>
+        <td>
+          <form method="post" action="/admin-panel/orders/{{ order.id }}/status/" style="display:flex; gap:0.4rem;">
+            {% csrf_token %}
+            <select name="status" class="form-control" style="padding:0.3rem 0.5rem; font-size:0.78rem; width:130px;">
+              {% for val, label in order.STATUS_CHOICES %}
+              <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Update</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:3rem;">No orders yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

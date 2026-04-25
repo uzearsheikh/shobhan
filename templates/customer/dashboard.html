@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dash-hero fade-up">
+  <h1>Namaste, {{ user.first_name|default:user.username }} 🌸</h1>
+  <p>Welcome to your Shobhan dashboard — shop, sell, and earn credits.</p>
+</div>
+
+<div class="container">
+
+  <!-- Stats Row -->
+  <div class="grid-4 fade-up delay-1" style="margin-bottom: 2.5rem;">
+    <div class="stat-card">
+      <div class="stat-value counter" data-target="{{ user.credits }}">{{ user.credits }}</div>
+      <div class="stat-label">✦ Credits Balance</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value counter" data-target="{{ recent_orders.count }}">{{ recent_orders.count }}</div>
+      <div class="stat-label">📦 Total Orders</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value counter" data-target="{{ donations.count }}">{{ donations.count }}</div>
+      <div class="stat-label">♻️ Clothes Donated</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color: var(--rose);">🌿</div>
+      <div class="stat-label">Eco Contributor</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="section-title fade-up delay-1">Quick Actions</div>
+  <div class="grid-3 fade-up delay-2" style="margin-bottom: 2.5rem;">
+    <a href="/products/" class="card" style="text-decoration:none; display:flex; align-items:center; gap:1rem;">
+      <div style="font-size:2rem;">🛍️</div>
+      <div>
+        <div style="font-family: var(--font-display); font-weight:600; color:var(--brown);">Browse Shop</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">Discover upcycled products</div>
+      </div>
+    </a>
+    <a href="/products/sell/" class="card" style="text-decoration:none; display:flex; align-items:center; gap:1rem;">
+      <div style="font-size:2rem;">♻️</div>
+      <div>
+        <div style="font-family: var(--font-display); font-weight:600; color:var(--brown);">Sell Old Clothes</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">Earn credits for unused clothes</div>
+      </div>
+    </a>
+    <a href="/customer/ai-studio/" class="card" style="text-decoration:none; display:flex; align-items:center; gap:1rem;">
+      <div style="font-size:2rem;">🎨</div>
+      <div>
+        <div style="font-family: var(--font-display); font-weight:600; color:var(--brown);">AI Design Studio</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">Visualize custom designs</div>
+      </div>
+    </a>
+    <a href="/customer/orders/" class="card" style="text-decoration:none; display:flex; align-items:center; gap:1rem;">
+      <div style="font-size:2rem;">📦</div>
+      <div>
+        <div style="font-family: var(--font-display); font-weight:600; color:var(--brown);">My Orders</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">Track your purchases</div>
+      </div>
+    </a>
+    <a href="/creator/become/" class="card" style="text-decoration:none; display:flex; align-items:center; gap:1rem; border: 2px solid var(--rose-light);">
+      <div style="font-size:2rem;">🎨</div>
+      <div>
+        <div style="font-family: var(--font-display); font-weight:600; color:var(--rose-dark);">Become a Creator</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">Turn creativity into income</div>
+      </div>
+    </a>
+  </div>
+
+  <!-- Featured Products -->
+  {% if featured_products %}
+  <div class="section-title fade-up">Featured Products</div>
+  <div class="grid-3 fade-up delay-1" style="margin-bottom: 2.5rem;">
+    {% for product in featured_products %}
+    <div class="product-card">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+      {% else %}
+        <div style="height:200px; background: var(--beige); display:flex; align-items:center; justify-content:center; font-size:3rem;">👗</div>
+      {% endif %}
+      <div class="product-card-body">
+        <div class="product-card-title">{{ product.name }}</div>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.5rem;">{{ product.description|truncatechars:60 }}</p>
+        <div class="product-card-prices">
+          <span class="price-inr">₹{{ product.price_inr }}</span>
+          <span class="price-credits">or {{ product.price_credits }} credits</span>
+        </div>
+        <a href="/products/buy/{{ product.pk }}/" class="btn btn-primary btn-sm" style="margin-top:1rem; width:100%; justify-content:center; border-radius:8px;">Buy Now</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Recent Orders -->
+  {% if recent_orders %}
+  <div class="section-title fade-up">Recent Orders</div>
+  <div class="table-wrap fade-up delay-1">
+    <table>
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Product</th>
+          <th>Amount</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr>
+          <td>#{{ order.id }}</td>
+          <td>{{ order.product.name|default:"—" }}</td>
+          <td>{% if order.pay_method == 'credits' %}{{ order.amount|floatformat:0 }} credits{% else %}₹{{ order.amount }}{% endif %}</td>
+          <td><span class="badge badge-rose">{{ order.get_pay_method_display }}</span></td>
+          <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td>{{ order.created_at|date:"d M Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

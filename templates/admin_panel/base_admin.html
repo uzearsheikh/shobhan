@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin{% endblock %} — Shobhan Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+  <style>
+    .admin-wrap { display: flex; min-height: 100vh; }
+    .admin-sidebar {
+      width: 260px;
+      background: var(--brown);
+      color: var(--beige);
+      padding: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 100;
+    }
+    .admin-sidebar-header {
+      padding: 1.75rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .admin-sidebar-header .brand { font-family: var(--font-display); font-size: 1.6rem; color: var(--beige); font-weight: 700; }
+    .admin-sidebar-header .brand span { color: var(--rose-light); font-style: italic; }
+    .admin-sidebar-header .role-tag { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(242,234,211,0.5); margin-top: 0.2rem; }
+    .admin-nav { padding: 1rem 0; }
+    .admin-nav-label { padding: 0.75rem 1.5rem 0.35rem; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(242,234,211,0.4); }
+    .admin-nav a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 1.5rem;
+      color: rgba(242,234,211,0.7);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+    }
+    .admin-nav a:hover, .admin-nav a.active {
+      background: rgba(255,255,255,0.08);
+      color: var(--beige);
+      border-left-color: var(--rose-light);
+    }
+    .admin-nav a .icon { width: 20px; text-align: center; font-size: 1rem; }
+    .admin-main { margin-left: 260px; flex: 1; min-height: 100vh; background: var(--cream); }
+    .admin-topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .admin-topbar h2 { font-family: var(--font-display); font-size: 1.2rem; color: var(--brown); }
+    .admin-topbar-user { display: flex; align-items: center; gap: 0.75rem; font-size: 0.85rem; color: var(--text-light); }
+    .admin-body { padding: 2rem; }
+  </style>
+</head>
+<body>
+{% if messages %}
+<div class="toast-container">
+  {% for message in messages %}
+  <div class="toast toast-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="admin-wrap">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-header">
+      <div class="brand"><span>S</span>hobhan</div>
+      <div class="role-tag">⚙️ Admin Control Panel</div>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav-label">Overview</div>
+      <a href="/admin-panel/dashboard/" class="{% if request.path == '/admin-panel/dashboard/' %}active{% endif %}">
+        <span class="icon">📊</span> Dashboard
+      </a>
+      <div class="admin-nav-label">Operations</div>
+      <a href="/admin-panel/orders/" class="{% if '/orders/' in request.path %}active{% endif %}">
+        <span class="icon">📦</span> Orders Management
+      </a>
+      <a href="/admin-panel/donations/" class="{% if '/donations/' in request.path %}active{% endif %}">
+        <span class="icon">🧵</span> Quality Check
+      </a>
+      <div class="admin-nav-label">People</div>
+      <a href="/admin-panel/creators/" class="{% if '/creators/' in request.path %}active{% endif %}">
+        <span class="icon">🎨</span> Creator Management
+      </a>
+      <div class="admin-nav-label">Catalogue</div>
+      <a href="/admin-panel/products/" class="{% if '/products/' in request.path %}active{% endif %}">
+        <span class="icon">🛍️</span> Product Management
+      </a>
+      <a href="/admin-panel/products/add/" class="{% if '/products/add/' in request.path %}active{% endif %}">
+        <span class="icon">➕</span> Add Product
+      </a>
+      <div class="admin-nav-label">Account</div>
+      <a href="/auth/logout/">
+        <span class="icon">🚪</span> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h2>{% block page_title %}Dashboard{% endblock %}</h2>
+      <div class="admin-topbar-user">
+        <span>👤 {{ request.user.username }}</span>
+        <span class="badge badge-rose">Admin</span>
+      </div>
+    </div>
+    <div class="admin-body">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/main.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

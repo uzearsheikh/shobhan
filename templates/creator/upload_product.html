@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Upload Product{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>📸 Upload Product</h1>
+  <p>Share your finished creation with the Shobhan community.</p>
+</div>
+<div class="container-sm fade-up">
+  <div class="card">
+    <form method="post" action="/creator/upload/" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Product Name</label>
+        <input type="text" name="name" class="form-control" placeholder="E.g., Indigo Denim Tote Bag" required>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="Describe the product materials, features..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>The Story (optional)</label>
+        <textarea name="story" class="form-control" rows="3" placeholder="Share the journey — where did these clothes come from, what inspired you..."></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Price (₹ INR)</label>
+          <input type="number" name="price_inr" class="form-control" placeholder="599" required step="1" min="1">
+        </div>
+        <div class="form-group">
+          <label>Price (Credits)</label>
+          <input type="number" name="price_credits" class="form-control" placeholder="50" step="1" min="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Product Image</label>
+        <input type="file" name="image" class="form-control" accept="image/*" data-preview="product-preview" required>
+        <img id="product-preview" style="display:none; margin-top:0.75rem; max-height:220px; border-radius:8px; border:1px solid var(--border);">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.85rem; border-radius:10px;">
+        Upload Product →
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

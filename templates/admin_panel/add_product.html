@@ -1,0 +1,44 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Add Product{% endblock %}
+{% block page_title %}➕ Add Product{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;" class="fade-up">
+  <div class="card">
+    <form method="post" action="/admin-panel/products/add/" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Product Name</label>
+        <input type="text" name="name" class="form-control" placeholder="E.g., Patchwork Denim Jacket" required>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="Describe materials, features, size..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>The Story (optional)</label>
+        <textarea name="story" class="form-control" rows="3" placeholder="Origin story — which clothes were used, who made it..."></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Price (₹ INR)</label>
+          <input type="number" name="price_inr" class="form-control" placeholder="799" required step="1" min="0">
+        </div>
+        <div class="form-group">
+          <label>Price (Credits)</label>
+          <input type="number" name="price_credits" class="form-control" placeholder="60" step="1" min="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Product Image</label>
+        <input type="file" name="image" class="form-control" accept="image/*" data-preview="prod-preview" required>
+        <img id="prod-preview" style="display:none; margin-top:0.75rem; max-height:220px; border-radius:8px; border:1px solid var(--border);">
+      </div>
+      <div style="display:flex; gap:0.75rem;">
+        <button type="submit" class="btn btn-primary">Add Product</button>
+        <a href="/admin-panel/products/" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Creator Dashboard{% endblock %}
+
+{% block content %}
+<div class="layout-sidebar">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h2>Creator Panel</h2>
+      <p>{{ request.user.username }}</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">My Work</div>
+      <a href="/creator/dashboard/" class="sidebar-item active">
+        <span class="icon">🎯</span> My Tasks
+      </a>
+      <a href="/creator/upload/" class="sidebar-item">
+        <span class="icon">📸</span> Upload Product
+      </a>
+      <div class="sidebar-section-label">Earnings</div>
+      <a href="/creator/dashboard/#earnings" class="sidebar-item">
+        <span class="icon">💰</span> Earnings
+      </a>
+      <div class="sidebar-section-label">Shop</div>
+      <a href="/products/" class="sidebar-item">
+        <span class="icon">🛍️</span> Browse Shop
+      </a>
+      <a href="/auth/logout/" class="sidebar-item" style="margin-top:auto;">
+        <span class="icon">🚪</span> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="panel-content">
+    <div class="dash-hero fade-up" style="border-radius:var(--radius); margin-bottom:2rem;">
+      <h1>Welcome, {{ request.user.username }} 🌸</h1>
+      <p>Your creative workspace — craft, upload, earn.</p>
+      {% if not profile.is_approved %}
+      <div style="margin-top:1rem; padding:0.75rem 1rem; background:rgba(201,115,122,0.15); border-radius:8px; font-size:0.85rem; color:var(--rose-dark); border:1px solid var(--rose-light);">
+        ⏳ Your creator account is pending admin approval. You can still upload products!
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Stats -->
+    <div class="grid-3 fade-up delay-1" style="margin-bottom:2rem;">
+      <div class="stat-card">
+        <div class="stat-value counter" data-target="{{ pending_tasks.count }}">{{ pending_tasks.count }}</div>
+        <div class="stat-label">🎯 Active Tasks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value counter" data-target="{{ completed_tasks.count }}">{{ completed_tasks.count }}</div>
+        <div class="stat-label">✅ Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--rose);" id="earnings">₹{{ profile.total_earnings }}</div>
+        <div class="stat-label">💰 Total Earned</div>
+      </div>
+    </div>
+
+    <!-- Pending Tasks -->
+    {% if pending_tasks %}
+    <div class="section-title fade-up">Active Tasks</div>
+    <div style="display:flex; flex-direction:column; gap:1rem; margin-bottom:2rem;" class="fade-up delay-1">
+      {% for task in pending_tasks %}
+      <div class="card" style="border-left:4px solid var(--rose);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div style="flex:1;">
+            <div style="font-family:var(--font-display); font-size:1.1rem; color:var(--brown); margin-bottom:0.4rem;">{{ task.title }}</div>
+            <p style="font-size:0.875rem; color:var(--text-light); margin-bottom:0.75rem;">{{ task.description }}</p>
+            {% if task.deadline %}
+            <div style="font-size:0.8rem; color:var(--text-muted);">📅 Deadline: {{ task.deadline|date:"d M Y" }}</div>
+            {% endif %}
+            <div style="margin-top:0.5rem;">
+              <span class="badge badge-{{ task.status }}">{{ task.get_status_display }}</span>
+              <span style="font-size:0.8rem; color:var(--text-muted); margin-left:0.75rem;">₹{{ task.payment_amount }}</span>
+            </div>
+          </div>
+          {% if task.cloth_image %}
+          <img src="{{ task.cloth_image.url }}" style="width:80px; height:80px; object-fit:cover; border-radius:8px; margin-left:1rem; border:1px solid var(--border);">
+          {% endif %}
+        </div>
+        {% if task.status != 'submitted' %}
+        <form method="post" action="/creator/task/{{ task.id }}/submit/" enctype="multipart/form-data" style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+          {% csrf_token %}
+          <div style="display:flex; gap:0.75rem; align-items:flex-end;">
+            <div style="flex:1;">
+              <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:0.3rem;">Upload your completed work image</label>
+              <input type="file" name="result_image" class="form-control" accept="image/*" style="padding:0.4rem;">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Submit Task</button>
+          </div>
+        </form>
+        {% else %}
+        <div style="margin-top:0.75rem; font-size:0.82rem; color:#27ae60;">✅ Submitted — awaiting admin review</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="margin-bottom:2rem;">
+      <div class="icon">🎯</div>
+      <p>No active tasks. Admin will assign you work soon!</p>
+    </div>
+    {% endif %}
+
+    <!-- Completed Tasks -->
+    {% if completed_tasks %}
+    <div class="section-title fade-up">Completed Work</div>
+    <div class="grid-3 fade-up delay-1">
+      {% for task in completed_tasks %}
+      <div class="card">
+        {% if task.result_image %}
+        <img src="{{ task.result_image.url }}" style="width:100%; height:160px; object-fit:cover; border-radius:8px; margin-bottom:0.75rem;">
+        {% endif %}
+        <div style="font-family:var(--font-display); color:var(--brown);">{{ task.title }}</div>
+        <div style="font-size:0.82rem; color:var(--text-muted); margin-top:0.25rem;">{{ task.created_at|date:"d M Y" }}</div>
+        <div style="margin-top:0.5rem; font-weight:600; color:var(--rose-dark);">₹{{ task.payment_amount }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

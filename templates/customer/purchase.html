@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Purchase — {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container-sm fade-up">
+  <h2 style="font-family: var(--font-display); font-size:1.8rem; color:var(--brown); margin-bottom:0.5rem;">Complete Purchase</h2>
+  <p style="color:var(--text-muted); margin-bottom:2rem;">Choose how you'd like to pay for <strong>{{ product.name }}</strong></p>
+
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div style="display:flex; gap:1rem; align-items:center;">
+      {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width:80px; height:80px; object-fit:cover; border-radius:8px;">
+      {% endif %}
+      <div>
+        <div style="font-family: var(--font-display); font-size:1.1rem; color:var(--brown);">{{ product.name }}</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">₹{{ product.price_inr }} or {{ product.price_credits }} credits</div>
+      </div>
+    </div>
+  </div>
+
+  <form method="post" action="/products/buy/{{ product.pk }}/">
+    {% csrf_token %}
+    <div class="grid-2" style="margin-bottom: 1.5rem;">
+      <label style="cursor:pointer;">
+        <input type="radio" name="pay_method" value="inr" checked style="display:none;" id="pay-inr">
+        <div class="card" id="card-inr" style="border: 2px solid var(--rose); text-align:center; padding:1.5rem; transition: all 0.2s;">
+          <div style="font-size:2rem; margin-bottom:0.5rem;">💳</div>
+          <div style="font-family: var(--font-display); font-size:1.3rem; color:var(--rose-dark);">₹{{ product.price_inr }}</div>
+          <div style="font-size:0.82rem; color:var(--text-muted); margin-top:0.25rem;">Pay with Razorpay</div>
+        </div>
+      </label>
+
+      <label style="cursor:pointer; {% if request.user.credits < product.price_credits %}opacity:0.5;{% endif %}">
+        <input type="radio" name="pay_method" value="credits"
+          {% if request.user.credits < product.price_credits %}disabled{% endif %} style="display:none;" id="pay-credits">
+        <div class="card" id="card-credits" style="text-align:center; padding:1.5rem; border: 2px solid var(--border);">
+          <div style="font-size:2rem; margin-bottom:0.5rem;">✦</div>
+          <div style="font-family: var(--font-display); font-size:1.3rem; color:var(--brown);">{{ product.price_credits }} Credits</div>
+          <div style="font-size:0.82rem; color:var(--text-muted); margin-top:0.25rem;">You have: {{ request.user.credits }}</div>
+          {% if request.user.credits < product.price_credits %}
+          <div style="font-size:0.78rem; color:#e74c3c; margin-top:0.25rem;">Insufficient credits</div>
+          {% endif %}
+        </div>
+      </label>
+    </div>
+
+    <div class="form-group">
+      <label>Delivery Address</label>
+      <textarea name="delivery_address" class="form-control" rows="3" placeholder="Enter your full delivery address..."></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.9rem; font-size:1rem; border-radius:12px;">
+      Confirm Purchase →
+    </button>
+  </form>
+</div>
+
+<script>
+document.querySelectorAll('input[name="pay_method"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    document.getElementById('card-inr').style.borderColor = radio.value === 'inr' ? 'var(--rose)' : 'var(--border)';
+    document.getElementById('card-credits').style.borderColor = radio.value === 'credits' ? 'var(--rose)' : 'var(--border)';
+  });
+});
+</script>
+{% endblock %}

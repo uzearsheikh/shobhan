@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+
+{% block full_page %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — Shobhan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+{% if messages %}
+<div class="toast-container">
+  {% for message in messages %}
+  <div class="toast toast-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="auth-wrap">
+  <div class="auth-left">
+    <div class="auth-left-logo"><span>S</span>hobhan</div>
+    <h2>Join the sustainable fashion movement.</h2>
+    <p>Become a customer to shop and sell, or join as a creator to transform old clothes into beautiful artisan pieces.</p>
+    <div class="auth-tags">
+      <span class="auth-tag">🛍️ Customer</span>
+      <span class="auth-tag">🎨 Creator</span>
+      <span class="auth-tag">✦ Credits System</span>
+      <span class="auth-tag">🌿 Eco-friendly</span>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-form-box fade-up">
+      <h3>Create Account</h3>
+      <p class="auth-subtitle">Choose your role to get started</p>
+
+      <form method="post" action="/auth/register/">
+        {% csrf_token %}
+
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display:block; font-size:0.82rem; font-weight:500; color:var(--text-light); margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.04em;">I want to</label>
+          <div class="role-selector">
+            <label class="role-option selected">
+              <input type="radio" name="role" value="customer" checked>
+              <div class="role-icon">🛍️</div>
+              <div class="role-label">Shop & Sell</div>
+              <div style="font-size:0.72rem; color:var(--text-muted); margin-top:0.2rem;">Customer</div>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="creator">
+              <div class="role-icon">🎨</div>
+              <div class="role-label">Create Art</div>
+              <div style="font-size:0.72rem; color:var(--text-muted); margin-top:0.2rem;">Artisan/Creator</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" class="form-control" placeholder="your_username" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Phone (optional)</label>
+          <input type="text" name="phone" class="form-control" placeholder="+91 9876543210">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" class="form-control" placeholder="••••••••" required minlength="6">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content: center; padding: 0.85rem; font-size: 0.95rem; border-radius: 10px;">
+          Create Account →
+        </button>
+      </form>
+
+      <div style="margin-top: 1.5rem; text-align: center;">
+        <p style="color: var(--text-muted); font-size: 0.875rem;">
+          Already have an account?
+          <a href="/auth/login/" style="color: var(--rose); font-weight: 500; text-decoration: none;">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/static/js/main.js"></script>
+</body>
+</html>
+{% endblock %}

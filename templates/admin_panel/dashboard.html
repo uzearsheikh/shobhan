@@ -1,0 +1,91 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}📊 Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="grid-4 fade-up" style="margin-bottom:2rem;">
+  <div class="stat-card">
+    <div class="stat-value counter" data-target="{{ total_users }}">{{ total_users }}</div>
+    <div class="stat-label">👤 Total Users</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value counter" data-target="{{ total_orders }}">{{ total_orders }}</div>
+    <div class="stat-label">📦 Total Orders</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="font-size:1.6rem;">₹{{ total_revenue|floatformat:0 }}</div>
+    <div class="stat-label">💰 Revenue (INR)</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value counter" data-target="{{ pending_donations }}">{{ pending_donations }}</div>
+    <div class="stat-label">🧵 Pending Reviews</div>
+  </div>
+</div>
+
+<!-- Alert Cards -->
+<div class="grid-2 fade-up delay-1" style="margin-bottom:2rem;">
+  <a href="/admin-panel/donations/" class="card" style="text-decoration:none; border-left: 4px solid var(--rose); display:flex; align-items:center; gap:1rem;">
+    <div style="font-size:2rem;">🧵</div>
+    <div>
+      <div style="font-family:var(--font-display); font-weight:600; color:var(--brown);">{{ pending_donations }} Donations to Review</div>
+      <div style="font-size:0.82rem; color:var(--text-muted);">Approve or reject cloth submissions</div>
+    </div>
+  </a>
+  <a href="/admin-panel/creators/" class="card" style="text-decoration:none; border-left: 4px solid var(--rose); display:flex; align-items:center; gap:1rem;">
+    <div style="font-size:2rem;">🎨</div>
+    <div>
+      <div style="font-family:var(--font-display); font-weight:600; color:var(--brown);">{{ pending_creators }} Creator Applications</div>
+      <div style="font-size:0.82rem; color:var(--text-muted);">Review and approve new creators</div>
+    </div>
+  </a>
+</div>
+
+<!-- Recent Orders -->
+<div class="section-title fade-up">Recent Orders</div>
+<div class="table-wrap fade-up delay-1">
+  <table>
+    <thead>
+      <tr>
+        <th>Order #</th>
+        <th>Customer</th>
+        <th>Product</th>
+        <th>Amount</th>
+        <th>Payment</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in recent_orders %}
+      <tr>
+        <td><strong>#{{ order.id }}</strong></td>
+        <td>{{ order.user.username }}</td>
+        <td>{{ order.product.name|default:"—" }}</td>
+        <td>₹{{ order.amount }}</td>
+        <td>{{ order.get_pay_method_display }}</td>
+        <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+        <td>{{ order.created_at|date:"d M" }}</td>
+        <td>
+          <form method="post" action="/admin-panel/orders/{{ order.id }}/status/" style="display:flex; gap:0.4rem;">
+            {% csrf_token %}
+            <select name="status" class="form-control" style="padding:0.3rem 0.5rem; font-size:0.78rem; width:auto;">
+              <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+              <option value="confirmed" {% if order.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+              <option value="cleaning" {% if order.status == 'cleaning' %}selected{% endif %}>Cleaning</option>
+              <option value="assigned" {% if order.status == 'assigned' %}selected{% endif %}>Assigned</option>
+              <option value="completed" {% if order.status == 'completed' %}selected{% endif %}>Completed</option>
+              <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">✓</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:2rem;">No orders yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

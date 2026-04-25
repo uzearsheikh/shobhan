@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}AI Design Studio{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>🎨 AI Design Studio</h1>
+  <p>Visualize your dream upcycled product design before ordering.</p>
+</div>
+
+<div class="container">
+  <div class="grid-2 fade-up" style="gap:2.5rem; align-items:start;">
+    <div class="card">
+      <h3 style="font-family:var(--font-display); color:var(--brown); margin-bottom:1rem;">Design Your Vision</h3>
+      <div class="form-group">
+        <label>Describe your design idea</label>
+        <textarea id="design-prompt" class="form-control" rows="5" placeholder="E.g., A boho-style tote bag made from old denim jeans with floral embroidery, earthy tones, vintage look..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Style</label>
+        <select id="design-style" class="form-control">
+          <option>Boho / Earthy</option>
+          <option>Modern Minimal</option>
+          <option>Vintage Retro</option>
+          <option>Maximalist / Colorful</option>
+          <option>Handloom / Indian</option>
+          <option>Street / Urban</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Product Type</label>
+        <select id="product-type" class="form-control">
+          <option>Bag / Tote</option>
+          <option>Dress / Kurti</option>
+          <option>Jacket</option>
+          <option>Accessories</option>
+          <option>Home Décor</option>
+        </select>
+      </div>
+      <button id="generate-btn" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.85rem; border-radius:10px;">
+        ✨ Generate Design Preview
+      </button>
+    </div>
+
+    <div>
+      <div class="card" id="result-card" style="min-height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div id="placeholder" style="text-align:center; color:var(--text-muted);">
+          <div style="font-size:4rem; margin-bottom:1rem;">🎨</div>
+          <p>Your design preview will appear here.</p>
+          <p style="font-size:0.82rem; margin-top:0.5rem;">Describe your idea and click Generate!</p>
+        </div>
+        <div id="loading" style="display:none; text-align:center;">
+          <div class="spinner" style="width:40px; height:40px; border:3px solid var(--rose-pale); border-top-color:var(--rose); border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 1rem;"></div>
+          <p style="color:var(--text-muted);">Creating your design...</p>
+        </div>
+        <div id="design-output" style="display:none; width:100%;">
+          <div id="design-visual" style="width:100%; min-height:200px; background: linear-gradient(135deg, var(--rose-pale), var(--beige), var(--beige-dark)); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:5rem; margin-bottom:1.25rem;">🧥</div>
+          <div id="design-description" style="color:var(--text-light); font-family:var(--font-serif); font-size:1rem; line-height:1.7; font-style:italic; padding:1rem; background:var(--beige); border-radius:8px;"></div>
+          <div style="margin-top:1rem; display:flex; gap:0.75rem;">
+            <button class="btn btn-outline btn-sm" onclick="resetStudio()">Try Another</button>
+            <a href="/products/" class="btn btn-primary btn-sm">Browse Similar Products</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem; padding:1.25rem; background:var(--beige); border-radius:var(--radius); border:1px solid var(--border);">
+        <div style="font-size:0.8rem; font-weight:600; color:var(--brown); margin-bottom:0.5rem;">💡 How it works</div>
+        <div style="font-size:0.82rem; color:var(--text-light); line-height:1.7;">
+          Our AI Studio helps you visualize product concepts. Share the design idea with a creator — they can bring it to life from your donated or purchased clothes!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+const emojis = {
+  'Bag / Tote': '👜',
+  'Dress / Kurti': '👗',
+  'Jacket': '🧥',
+  'Accessories': '📿',
+  'Home Décor': '🏺',
+};
+
+const descriptions = {
+  'Boho / Earthy': 'Flowing shapes, natural textures, and earthy tones come together in this handcrafted piece — each stitch a story of slow fashion.',
+  'Modern Minimal': 'Clean lines and purposeful design define this contemporary upcycled creation — timeless, understated elegance.',
+  'Vintage Retro': 'Nostalgic charm meets modern sustainability — a lovingly reimagined classic with retro prints and warm patina.',
+  'Maximalist / Colorful': 'Bold, joyful, unapologetically vivid — a riot of colors and textures that celebrates the art of transformation.',
+  'Handloom / Indian': 'Rooted in Indian craft tradition, this piece weaves together heritage techniques with contemporary upcycled fabrics.',
+  'Street / Urban': 'Edgy, functional, and sustainably made — where streetwear meets conscious fashion.',
+};
+
+const gradients = {
+  'Boho / Earthy': 'linear-gradient(135deg, #D4A76A, #A0785A, #6B4F3A)',
+  'Modern Minimal': 'linear-gradient(135deg, #E8E0D0, #C8C0B0, #A8A098)',
+  'Vintage Retro': 'linear-gradient(135deg, #C9737A, #E8B4B8, #D4A76A)',
+  'Maximalist / Colorful': 'linear-gradient(135deg, #FF6B6B, #FFE66D, #4ECDC4, #45B7D1)',
+  'Handloom / Indian': 'linear-gradient(135deg, #E8AA42, #C9737A, #6B4F3A)',
+  'Street / Urban': 'linear-gradient(135deg, #2C3E50, #4A5568, #718096)',
+};
+
+document.getElementById('generate-btn').addEventListener('click', function() {
+  const prompt = document.getElementById('design-prompt').value.trim();
+  if (!prompt) { alert('Please describe your design idea!'); return; }
+
+  const style = document.getElementById('design-style').value;
+  const type = document.getElementById('product-type').value;
+
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('design-output').style.display = 'none';
+
+  setTimeout(() => {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('design-output').style.display = 'block';
+    document.getElementById('design-visual').style.background = gradients[style] || gradients['Boho / Earthy'];
+    document.getElementById('design-visual').textContent = emojis[type] || '👗';
+    document.getElementById('design-description').textContent =
+      `✦ ${style} ${type}: ` + descriptions[style] + ` Inspired by: "${prompt}"`;
+  }, 2000);
+});
+
+function resetStudio() {
+  document.getElementById('design-output').style.display = 'none';
+  document.getElementById('placeholder').style.display = 'block';
+  document.getElementById('design-prompt').value = '';
+}
+</script>
+{% endblock %}

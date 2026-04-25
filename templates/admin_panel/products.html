@@ -1,0 +1,48 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Product Management{% endblock %}
+{% block page_title %}🛍️ Product Management{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:flex-end; margin-bottom:1.5rem;">
+  <a href="/admin-panel/products/add/" class="btn btn-primary">+ Add Product</a>
+</div>
+
+<div class="grid-3 fade-up">
+  {% for product in products %}
+  <div class="product-card">
+    {% if product.image %}
+    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="height:200px; object-fit:cover;">
+    {% else %}
+    <div style="height:200px; background:var(--beige); display:flex; align-items:center; justify-content:center; font-size:3rem;">👗</div>
+    {% endif %}
+    <div class="product-card-body">
+      <div class="product-card-title">{{ product.name }}</div>
+      <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:0.5rem;">
+        By: {{ product.creator.username|default:"Admin" }} · {{ product.created_at|date:"d M Y" }}
+      </div>
+      <div class="product-card-prices">
+        <span class="price-inr">₹{{ product.price_inr }}</span>
+        <span class="price-credits">{{ product.price_credits }} creds</span>
+      </div>
+      <div style="margin-top:0.75rem; display:flex; gap:0.5rem; align-items:center;">
+        {% if product.is_available %}
+        <span class="badge badge-approved">Active</span>
+        {% else %}
+        <span class="badge badge-cancelled">Hidden</span>
+        {% endif %}
+        <a href="/admin-panel/products/{{ product.pk }}/toggle/"
+           class="btn {% if product.is_available %}btn-danger{% else %}btn-success{% endif %} btn-sm"
+           data-confirm="{% if product.is_available %}Hide this product?{% else %}Show this product?{% endif %}">
+          {% if product.is_available %}Hide{% else %}Show{% endif %}
+        </a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state" style="grid-column:1/-1;">
+    <div class="icon">🛍️</div>
+    <p>No products yet. <a href="/admin-panel/products/add/" style="color:var(--rose);">Add one!</a></p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

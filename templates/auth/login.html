@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+
+{% block full_page %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Shobhan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+{% if messages %}
+<div class="toast-container">
+  {% for message in messages %}
+  <div class="toast toast-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="auth-wrap">
+  <div class="auth-left">
+    <div class="auth-left-logo"><span>S</span>hobhan</div>
+    <h2>Where old clothes find a beautiful new life.</h2>
+    <p>Sell your unused clothes, earn credits, and shop artisan-crafted upcycled fashion. Every piece tells a story.</p>
+    <div class="auth-tags">
+      <span class="auth-tag">♻️ Upcycled</span>
+      <span class="auth-tag">🎨 Handcrafted</span>
+      <span class="auth-tag">✦ Earn Credits</span>
+      <span class="auth-tag">🌿 Sustainable</span>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-form-box fade-up">
+      <h3>Welcome back</h3>
+      <p class="auth-subtitle">Sign in to continue your journey</p>
+
+      <form method="post" action="/auth/login/">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" class="form-control" placeholder="your_username" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content: center; padding: 0.85rem; font-size: 0.95rem; border-radius: 10px;">
+          Sign In →
+        </button>
+      </form>
+
+      <div style="margin-top: 1.5rem; text-align: center;">
+        <p style="color: var(--text-muted); font-size: 0.875rem;">
+          Don't have an account?
+          <a href="/auth/register/" style="color: var(--rose); font-weight: 500; text-decoration: none;">Create one</a>
+        </p>
+      </div>
+
+      <div style="margin-top: 2rem; padding: 1.25rem; background: var(--beige); border-radius: var(--radius-sm); border: 1px solid var(--border);">
+        <p style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem;">Login as</p>
+        <div style="display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.82rem; color: var(--text-light);">
+          <span>🛍️ Customer — shop &amp; sell clothes</span>
+          <span>🎨 Creator / Artisan — create products</span>
+          <span>⚙️ Admin — manage the platform</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.75rem;">Role is auto-detected from your account.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/static/js/main.js"></script>
+</body>
+</html>
+{% endblock %}
