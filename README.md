@@ -26,22 +26,9 @@
 - 🎨 Creator Management — approve creators, view portfolios, assign tasks
 - 🛍️ Product Management — add/edit/hide products
 
-## Quick Start
 
-```bash
-cd shobhan
-bash run.sh
-```
 
-Then open: **http://127.0.0.1:8000**
 
-## Default Login Accounts
-
-| Role     | Username  | Password |
-|----------|-----------|----------|
-| Admin    | admin     | admin123 |
-| Customer | customer1 | pass123  |
-| Creator  | creator1  | pass123  |
 
 ## Razorpay Setup
 
